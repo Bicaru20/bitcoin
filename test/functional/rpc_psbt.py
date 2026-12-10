@@ -902,7 +902,10 @@ class PSBTTest(BitcoinTestFramework):
         flawed_psbt.i[0].map[PSBT_IN_FINAL_SCRIPTWITNESS] = valid_witness[:2] + bitflipper(signature) + valid_witness[2 + sig_len:]
         invalid_sig_psbt = flawed_psbt.to_base64()
 
-        assert_equal(self.nodes[0].analyzepsbt(invalid_sig_psbt)["inputs"][0]["is_final"], False)
+        analysis = self.nodes[0].analyzepsbt(invalid_sig_psbt)
+        assert_equal(analysis["inputs"][0]["is_final"], False)
+        assert_equal(analysis["inputs"][0]["next"], "updater")
+        assert_equal(analysis["next"], "updater")
         result = self.nodes[0].finalizepsbt(invalid_sig_psbt)
         assert_equal(result["complete"], False)
         assert_equal("hex" in result, False)
